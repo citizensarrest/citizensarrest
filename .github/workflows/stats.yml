@@ -1,0 +1,38 @@
+name: stats
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      # needs a PAT so private repos count; public-only would show the wrong languages
+      - name: check token
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: test -n "$STATS_TOKEN" || { echo "::error::STATS_TOKEN secret is not set"; exit 1; }
+
+      - uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&hide_border=true
+          path: profile/top-langs.svg
+          token: ${{ secrets.STATS_TOKEN }}
+          fail_on_error: "true"
+
+      # adds the card to the readme the first time it exists
+      - name: commit
+        run: |
+          grep -q 'profile/top-langs.svg' README.md || printf '\n![languages](./profile/top-langs.svg)\n' >> README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile README.md
+          git diff --cached --quiet || git commit -m "update stats"
+          git push
