@@ -1,6 +1,6 @@
 roland, singapore
 
-c / c++ / rust. windows and linux internals, reversing, game modding.
+c / c++. windows and linux internals, reversing, game modding.
 
 most of what i write is private. public stuff:
 
